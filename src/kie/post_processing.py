@@ -20,6 +20,13 @@ def normalize_text(value: str) -> str:
     return " ".join(unicodedata.normalize("NFC", str(value)).split())
 
 
+def normalize_search_text(value: str) -> str:
+    """Fold Vietnamese accents for matching OCR text against keyword phrases."""
+    text = normalize_text(value).casefold().replace("đ", "d")
+    decomposed = unicodedata.normalize("NFD", text)
+    return "".join(character for character in decomposed if not unicodedata.combining(character))
+
+
 def normalize_timestamp(value: str) -> str | None:
     """Normalize common Vietnamese receipt date formats to ISO 8601."""
     match = _DATE_TIME_PATTERN.search(normalize_text(value))
