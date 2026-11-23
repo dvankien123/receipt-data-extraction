@@ -1,0 +1,17 @@
+ocr:
+  version: PP-OCRv6
+  language: vi
+  detection_model_name: PP-OCRv6_medium_det
+  detection_model_dir: weights/detection/PP-OCRv6_medium_det_infer
+  recognition_model_name: PP-OCRv6_medium_rec
+  recognition_model_dir: weights/recognition/PP-OCRv6_medium_rec_infer
+  device: auto
+  use_document_orientation: false
+  use_document_unwarping: false
+  use_textline_orientation: false
+  text_recognition_score_threshold: 0.0
+
+kie:
+  seller_top_fraction: 0.3
+  address_top_fraction: 0.55
+  total_neighbor_lines: 2
