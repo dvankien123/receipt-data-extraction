@@ -1,0 +1,1 @@
+"""Receipt data extraction package."""

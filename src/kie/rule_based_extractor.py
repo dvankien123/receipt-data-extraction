@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from src.kie.post_processing import normalize_text, normalize_timestamp, parse_vnd
-from src.schemas import EntityResult, OCRLine
+from src.utils.schemas import EntityResult, OCRLine
 
 
 ENTITY_NAMES = ("SELLER", "ADDRESS", "TIMESTAMP", "TOTAL_COST")

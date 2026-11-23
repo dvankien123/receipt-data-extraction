@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from typing import Any
 
-from src.schemas import OCRLine
+from src.utils.schemas import OCRLine
 
 
 class PaddleOCREngine:

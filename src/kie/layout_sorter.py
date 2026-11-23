@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 from statistics import median
-from src.schemas import OCRLine
+from src.utils.schemas import OCRLine
 
 
 def sort_reading_order(lines: list[OCRLine] | tuple[OCRLine, ...]) -> list[OCRLine]:
