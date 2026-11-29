@@ -12,6 +12,14 @@ ocr:
   text_recognition_score_threshold: 0.0
 
 kie:
+  mode: model
+  model_dir: weights/kie/layoutlmv3_mcocr
+  device: auto
+  use_fp16: true
+  max_length: 512
+  stride: 128
+  fallback_to_rule: false
   seller_top_fraction: 0.3
   address_top_fraction: 0.55
   total_neighbor_lines: 2
+
