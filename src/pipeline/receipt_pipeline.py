@@ -29,6 +29,14 @@ class ReceiptPipeline:
         config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
         project_root = config_path.parent.parent
         ocr_config = config.get("ocr", {})
+        kie_config = config.get("kie", {})
+
+        # On Windows, importing paddle before torch can break torch's shm.dll loading.
+        if str(kie_config.get("mode", "auto")).strip().lower() != "rule":
+            try:
+                import torch  # noqa: F401
+            except ImportError:
+                pass
 
         def resolve_model_dir(value: str) -> Path:
             model_path = Path(value)
@@ -53,7 +61,6 @@ class ReceiptPipeline:
                 ocr_config.get("text_recognition_score_threshold", 0.0)
             ),
         )
-        kie_config = config.get("kie", {})
         fallback_extractor = RuleBasedExtractor(
             seller_top_fraction=float(kie_config.get("seller_top_fraction", 0.3)),
             address_top_fraction=float(kie_config.get("address_top_fraction", 0.55)),
