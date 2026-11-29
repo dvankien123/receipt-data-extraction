@@ -448,7 +448,8 @@ def _load_recognition_items(
         for sample in samples
     }
     selected_stems = {Path(image_id).stem.casefold() for image_id in split_ids}
-    crop_index = _index_files(crop_dir, {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"})
+    resolved_crop_dir = crop_dir / "images" if (crop_dir / "images").is_dir() else crop_dir
+    crop_index = _index_files(resolved_crop_dir, {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"})
     items = []
     for crop_path in sorted(crop_index.values(), key=lambda path: path.name.casefold()):
         source_stem, transcript_index = _crop_source_and_index(crop_path)
@@ -493,12 +494,12 @@ def _make_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("--split-json", default="data/split/mcocr_split.json")
     parser.add_argument("--config", default="configs/pipeline.yaml")
     parser.add_argument("--iou-threshold", type=float, default=0.5)
-    parser.add_argument("--detection-image-dir", default="data/train_images")
+    parser.add_argument("--detection-image-dir", default="data/text_detector/imgs")
     parser.add_argument("--detection-label-dir", default="data/text_detector/txt")
     parser.add_argument("--recognition-crop-dir", default="data/text_recognition_mcocr_data")
     parser.add_argument("--recognition-csv", default="data/mcocr_train_df.csv")
     parser.add_argument("--recognition-source-image-dir", default="data/train_images")
-    parser.add_argument("--kie-image-dir", default="data/train_images")
+    parser.add_argument("--kie-image-dir", default="data/kie_data/images")
     parser.add_argument("--kie-csv", default="data/mcocr_train_df.csv")
     return parser
 
