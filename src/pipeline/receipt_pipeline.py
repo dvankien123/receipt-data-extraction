@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 from PIL import Image
 
+from src.kie.kie_wrapper import KIEExtractor
 from src.kie.layout_sorter import sort_reading_order
 from src.kie.rule_based_extractor import RuleBasedExtractor
 from src.ocr.paddle_engine import PaddleOCREngine
@@ -15,7 +16,7 @@ from src.utils.schemas import EntityResult, OCRLine, ReceiptResult
 class ReceiptPipeline:
     """Process static receipt images using local PaddleOCR models."""
 
-    def __init__(self, ocr_engine: PaddleOCREngine, extractor: RuleBasedExtractor) -> None:
+    def __init__(self, ocr_engine: PaddleOCREngine, extractor: KIEExtractor | RuleBasedExtractor) -> None:
         self.ocr_engine = ocr_engine
         self.extractor = extractor
 
@@ -53,10 +54,22 @@ class ReceiptPipeline:
             ),
         )
         kie_config = config.get("kie", {})
-        extractor = RuleBasedExtractor(
+        fallback_extractor = RuleBasedExtractor(
             seller_top_fraction=float(kie_config.get("seller_top_fraction", 0.3)),
             address_top_fraction=float(kie_config.get("address_top_fraction", 0.55)),
             total_neighbor_lines=int(kie_config.get("total_neighbor_lines", 2)),
+        )
+        raw_model_dir = kie_config.get("model_dir")
+        model_dir = resolve_model_dir(str(raw_model_dir)) if raw_model_dir else None
+        extractor = KIEExtractor(
+            mode=str(kie_config.get("mode", "auto")),
+            model_dir=model_dir,
+            device=str(kie_config.get("device", "auto")),
+            use_fp16=bool(kie_config.get("use_fp16", True)),
+            max_length=int(kie_config.get("max_length", 512)),
+            stride=int(kie_config.get("stride", 128)),
+            fallback_to_rule=bool(kie_config.get("fallback_to_rule", True)),
+            fallback_extractor=fallback_extractor,
         )
         return cls(engine, extractor)
 
@@ -80,7 +93,12 @@ class ReceiptPipeline:
         image_width, image_height = self._image_size(image_path)
         raw_lines = self.ocr_engine.predict(image_path)
         ordered_lines = sort_reading_order(raw_lines)
-        entities = self.extractor.extract(ordered_lines, image_height)
+        entities = self.extract_entities(
+            ordered_lines,
+            image_height,
+            image_width=image_width,
+            image_path=image_path,
+        )
         return ReceiptResult(
             image_path=image_path,
             image_width=image_width,
@@ -90,8 +108,22 @@ class ReceiptPipeline:
             entities=entities,
         )
 
-    def extract_entities(self, lines: list[OCRLine], image_height: int) -> dict[str, EntityResult]:
-        """Run the configured KIE rules on caller-provided ordered lines."""
+    def extract_entities(
+        self,
+        lines: list[OCRLine],
+        image_height: int,
+        *,
+        image_width: int | None = None,
+        image_path: str | Path | None = None,
+    ) -> dict[str, EntityResult]:
+        """Run the configured KIE extractor on caller-provided ordered lines."""
+        if isinstance(self.extractor, KIEExtractor):
+            return self.extractor.extract(
+                lines,
+                image_height,
+                image_width=image_width,
+                image_path=image_path,
+            )
         return self.extractor.extract(lines, image_height)
 
 
