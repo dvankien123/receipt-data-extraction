@@ -42,6 +42,8 @@ class EntityResult:
 
     value: str | int | None
     evidence_line_ids: tuple[int, ...] = ()
+    confidence: float | None = None
+    source: str = "rule"
 
 
 @dataclass(frozen=True)
@@ -73,6 +75,8 @@ class ReceiptResult:
             "entities": {
                 name: {
                     "value": entity.value,
+                    "confidence": entity.confidence,
+                    "source": entity.source,
                     "evidence_line_ids": list(entity.evidence_line_ids),
                 }
                 for name, entity in self.entities.items()
