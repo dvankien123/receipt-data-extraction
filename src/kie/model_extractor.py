@@ -326,13 +326,20 @@ class LayoutLMv3ModelExtractor:
         word_prob_sums = [[0.0] * num_labels for _ in range(len(words))]
         word_counts = [0] * len(words)
 
-        model_inputs = {
-            key: value.to(self.device)
-            for key, value in encoding.items()
-            if key in {"input_ids", "attention_mask", "bbox", "pixel_values"}
-        }
-
         torch = self._torch
+        model_inputs: dict[str, Any] = {}
+        for key in ("input_ids", "attention_mask", "bbox", "pixel_values"):
+            if key not in encoding:
+                continue
+            value = encoding[key]
+            if isinstance(value, list):
+                if not value:
+                    continue
+                value = torch.stack(
+                    [item if isinstance(item, torch.Tensor) else torch.as_tensor(item) for item in value]
+                )
+            model_inputs[key] = value.to(self.device)
+
         with torch.no_grad():
             if self.use_fp16:
                 with torch.amp.autocast("cuda", dtype=torch.float16):
