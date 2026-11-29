@@ -2,9 +2,9 @@ ocr:
   version: PP-OCRv6
   language: vi
   detection_model_name: PP-OCRv6_medium_det
-  detection_model_dir: weights/detection/PP-OCRv6_medium_det_infer
+  detection_model_dir: /content/drive/MyDrive/receipt-data-extraction/weights/detection/PP-OCRv6_medium_det_infer
   recognition_model_name: PP-OCRv6_medium_rec
-  recognition_model_dir: weights/recognition/PP-OCRv6_medium_rec_infer
+  recognition_model_dir: /content/drive/MyDrive/receipt-data-extraction/weights/recognition/PP-OCRv6_medium_rec_infer
   device: auto
   use_document_orientation: false
   use_document_unwarping: false
@@ -13,7 +13,7 @@ ocr:
 
 kie:
   mode: model
-  model_dir: weights/kie/layoutlmv3_mcocr
+  model_dir: /content/drive/MyDrive/receipt-data-extraction/weights/kie/layoutlmv3_mcocr
   device: auto
   use_fp16: true
   max_length: 512
